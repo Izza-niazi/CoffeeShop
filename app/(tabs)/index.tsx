@@ -1,75 +1,119 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import PinkFlower from "@/components/blueflower";
+import CoffeeShop from "@/components/CoffeeShop";
+import Ground from "@/components/Ground";
+import Hurdle from "@/components/Hurdle";
+import Mug from "@/components/Mug";
+import Mushroom from "@/components/mushroom";
+import BlueFlower from "@/components/pinkflower";
+import PixelCharacter from "@/components/PixelCharacter";
+import Plant from "@/components/plant";
+import Sky from "@/components/sky";
+import { useRef } from "react";
+import { Dimensions, StyleSheet, Text, View } from "react-native";
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { ThemedText } from '@/components/ThemedText';
-import { ThemedView } from '@/components/ThemedView';
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
+const GROUND_HEIGHT = 100; // Adjust based on your ground component
 
 export default function HomeScreen() {
+  // Static positions for now (we'll add movement later)
+  const characterX = useRef(50).current;
+  const coffeeShopX = useRef(50).current;
+
+  // Sample static game elements
+  const staticElements = [
+    { id: 1, Component: Plant, x: 300 },
+    { id: 2, Component: Mug, x: 500 },
+    { id: 3, Component: Hurdle, x: 700 },
+    { id: 4, Component: PinkFlower, x: 900 },
+    { id: 5, Component: BlueFlower, x: 1100 },
+    { id: 6, Component: Mushroom, x: 1300 },
+  ];
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      {/* Background Sky - full screen */}
+      <View style={styles.sky}>
+        <Sky />
+      </View>
+
+      {/* Coffee Shop - positioned at start */}
+      <View style={[styles.coffeeShop, { left: coffeeShopX }]}>
+        <CoffeeShop />
+      </View>
+
+      {/* Game Elements */}
+      {staticElements.map((element) => (
+        <View
+          key={element.id}
+          style={[styles.gameElement, { left: element.x }]}
+        >
+          <element.Component />
+        </View>
+      ))}
+
+      {/* Character */}
+      <View style={[styles.character, { left: characterX }]}>
+        <PixelCharacter />
+      </View>
+
+      {/* Ground - at bottom */}
+      <View style={styles.ground}>
+        <Ground />
+      </View>
+
+      {/* Score Display */}
+      <View style={styles.scoreContainer}>
+        <Text style={styles.scoreText}>Score: 0</Text>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: {
+    flex: 1,
+    backgroundColor: "black",
+    overflow: "hidden",
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  sky: {
+    position: "absolute",
+    width: "100%",
+    height: "100%",
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
+  character: {
+    position: "absolute",
+    bottom: GROUND_HEIGHT + 75, // 20px above ground
+    width: 50, // Adjust based on your character size
+    height: 80, // Adjust based on your character size
+  },
+  coffeeShop: {
+    position: "absolute",
+    width: 150,
+    height: 120,
+    bottom: GROUND_HEIGHT + 220, // 20px above ground
+  },
+  gameElement: {
+    position: "absolute",
+    width: 40, // Adjust based on your element sizes
+    height: 40, // Adjust based on your element sizes
+    bottom: GROUND_HEIGHT + 20, // 20px above ground
+  },
+  ground: {
+    position: "absolute",
     bottom: 0,
-    left: 0,
-    position: 'absolute',
+    width: "100%",
+    height: GROUND_HEIGHT,
+  },
+  scoreContainer: {
+    position: "absolute",
+    top: 50,
+    left: 20,
+    backgroundColor: "rgba(0,0,0,0.5)",
+    padding: 10,
+    borderRadius: 5,
+  },
+  scoreText: {
+    color: "white",
+    fontSize: 20,
   },
 });
